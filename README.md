@@ -132,3 +132,10 @@ Contributions are welcome in the form of bugs, feature requests & pull requests.
 Before submitting a new issue, please use the search function to see if there
 is already a similar report or pull request.
 Roadmap items will be represented as Issues.
+
+### End-to-end tests
+
+Run `make test` with Go, Kind, kubectl, and Docker. The Docker CLI and daemon
+must be version 28.0 or newer (API 1.48+) to
+[export a single platform](https://docs.docker.com/reference/cli/docker/image/save/#platform)
+for the Kind nodes.
