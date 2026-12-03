@@ -83,6 +83,18 @@ kind create cluster --image="${NODE_IMAGE_NAME}:${KUBERNETES_VERSION}"
 
 kind export kubeconfig
 
+# Export only the node platform so Kind does not try to import missing manifests.
+# https://kind.sigs.k8s.io/docs/user/known-issues/#unable-to-kind-load-docker-images
+(
+    image="${KUBE_STATE_METRICS_IMAGE_NAME}:${KUBE_STATE_METRICS_IMAGE_TAG}"
+    platform="linux/${ARCH}"
+    docker pull --platform "$platform" "$image"
+    archive=$(mktemp "${TMPDIR:-/tmp}/ksm-image.XXXXXX")
+    trap 'rm -f "$archive"' EXIT
+    docker image save --platform "$platform" --output "$archive" "$image"
+    kind load image-archive "$archive"
+)
+
 set +e
 kubectl proxy &
 
@@ -129,9 +141,6 @@ fi
 set -e
 
 kubectl version
-
-docker pull "${KUBE_STATE_METRICS_IMAGE_NAME}:${KUBE_STATE_METRICS_IMAGE_TAG}"
-kind load docker-image "${KUBE_STATE_METRICS_IMAGE_NAME}:${KUBE_STATE_METRICS_IMAGE_TAG}"
 
 mkdir -p ${KUBE_STATE_METRICS_LOG_DIR}
 
